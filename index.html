@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross Identity x Bhanu Kumar · Proof of Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:       #0a0d12;
+  --bg2:      #0f1219;
+  --bg3:      #141922;
+  --bg4:      #1a202e;
+  --bg5:      #252f42;
+  --bdr:      rgba(255,255,255,0.05);
+  --bdr-md:   rgba(255,255,255,0.09);
+  --bdr-lg:   rgba(255,255,255,0.15);
+  --t1:       #eef0f6;
+  --t2:       #8b94a8;
+  --t3:       #4a5366;
+  --accent:   #4a9eff;
+  --accent-dim: rgba(74,158,255,0.08);
+  --accent-t:  #6fb3ff;
+  --success:  #2ecc71;
+  --success-dim: rgba(46,204,113,0.08);
+  --success-t: #47dc89;
+  --danger:   #e74c3c;
+  --danger-dim: rgba(231,76,60,0.08);
+  --danger-t: #ff6b6b;
+  --radius:   10px;
+  --radius-lg: 14px;
+}
+
+html{scroll-behavior:smooth;scroll-padding-top:62px;}
+body{
+  background:var(--bg);color:var(--t1);
+  font-family:'Manrope',system-ui,sans-serif;
+  font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.01ms !important;transition-duration:0.01ms !important;}
+}
+
+/* BACKGROUND TEXTURE */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='0.015'/%3E%3C/svg%3E");
+}
+
+a{color:inherit;text-decoration:none;}
+::selection{background:var(--accent-dim);color:var(--t1);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+
+/* SCROLL PROGRESS */
+#rbar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--success));z-index:999;width:0;transition:width .1s linear;}
+
+.mono{font-family:'JetBrains Mono',monospace;}
+.serif{font-family:'Newsreader',serif;}
+
+/* ===== HEADER / NAV ===== */
+.nav{
+  position:sticky;top:0;z-index:300;
+  background:rgba(10,13,18,0.93);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bdr);
+  padding:0 5vw;
+}
+
+.nav-inner{
+  max-width:1240px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;gap:16px;
+}
+
+.nav-brand{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--t1);letter-spacing:0.03em;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;flex-shrink:0;font-weight:500;
+}
+
+.nav-brand .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);}
+
+.nav-links{display:flex;gap:2px;flex-wrap:wrap;}
+
+.nl{
+  font-size:13px;font-weight:400;
+  padding:5px 11px;border-radius:6px;
+  color:var(--t2);background:transparent;
+  text-decoration:none;transition:all 0.12s;white-space:nowrap;border:1px solid transparent;
+}
+
+.nl:hover{color:var(--t1);border-color:var(--bdr-md);background:var(--bg3);}
+
+.nl.cta{
+  background:var(--accent);color:var(--bg);font-weight:600;border-color:var(--accent);
+}
+
+.nl.cta:hover{background:var(--accent-t);border-color:var(--accent-t);}
+
+@media (max-width:768px){
+  .nav-links{display:none;}
+}
+
+/* ===== HERO SECTION ===== */
+.hero{
+  padding:72px 5vw 56px;
+  border-bottom:1px solid var(--bdr);
+}
+
+.hero-inner{
+  max-width:1240px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;
+}
+
+.hero-text h1{
+  font-family:'Newsreader',serif;
+  font-size:clamp(32px,4.5vw,48px);
+  font-weight:600;line-height:1.2;
+  margin-bottom:16px;color:var(--t1);
+}
+
+.hero-text h1 em{
+  font-style:italic;color:var(--accent);font-weight:600;
+}
+
+.hero-text .sub{
+  font-size:17px;color:var(--t2);line-height:1.8;
+  margin-bottom:24px;max-width:520px;
+}
+
+.hero-cta{
+  display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;
+}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:11px 20px;border-radius:7px;font-weight:500;font-size:14px;
+  border:1px solid;cursor:pointer;transition:all 0.15s;
+  text-decoration:none;
+}
+
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);color:var(--bg);
+}
+
+.btn-primary:hover{background:var(--accent-t);border-color:var(--accent-t);}
+
+.btn-secondary{
+  background:transparent;border-color:var(--bdr-md);color:var(--t1);
+}
+
+.btn-secondary:hover{border-color:var(--bdr-lg);background:var(--bg3);}
+
+/* BEFORE/AFTER TOGGLE */
+.convergence-viz{
+  position:relative;width:100%;background:var(--bg2);border:1px solid var(--bdr-md);
+  border-radius:var(--radius-lg);overflow:hidden;
+}
+
+.conv-toggle-container{
+  padding:20px;display:flex;justify-content:center;border-bottom:1px solid var(--bdr);
+}
+
+.conv-toggle-btn{
+  position:relative;background:var(--bg3);border:1px solid var(--bdr-md);
+  border-radius:8px;padding:4px;display:flex;align-items:center;
+  cursor:pointer;transition:all 0.2s;font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;
+  height:40px;
+}
+
+.conv-toggle-btn:hover{border-color:var(--bdr-lg);}
+
+.toggle-dot{
+  position:absolute;left:4px;width:32px;height:32px;background:var(--accent);
+  border-radius:6px;transition:left 0.3s ease;z-index:1;
+}
+
+.conv-toggle-btn[data-state="after"] .toggle-dot{
+  left:calc(100% - 36px);
+}
+
+.toggle-label{
+  flex:1;padding:0 12px;position:relative;z-index:2;color:var(--t2);
+  transition:color 0.3s;
+}
+
+.toggle-label.before-label{
+  text-align:left;
+}
+
+.toggle-label.after-label{
+  text-align:right;
+}
+
+.conv-toggle-btn[data-state="before"] .toggle-label.before-label{
+  color:var(--t1);
+}
+
+.conv-toggle-btn[data-state="after"] .toggle-label.after-label{
+  color:var(--t1);
+}
+
+.conv-states-wrapper{
+  position:relative;min-height:320px;
+}
+
+.conv-state{
+  padding:32px;display:none;flex-direction:column;justify-content:space-between;
+}
+
+.conv-state.active{
+  display:flex;
+}
+
+.conv-before{
+  background:linear-gradient(135deg,var(--bg2),rgba(231,76,60,0.04));
+}
+
+.conv-after{
+  background:linear-gradient(135deg,rgba(46,204,113,0.04),var(--bg2));
+}
+
+.conv-state-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--t2);text-transform:uppercase;
+  letter-spacing:0.04em;margin-bottom:16px;font-weight:600;
+}
+
+.conv-flow{
+  display:flex;flex-direction:column;gap:20px;
+}
+
+.conv-request{
+  font-size:13px;font-weight:600;color:var(--t1);
+  padding:10px 12px;background:var(--bg3);border:1px solid var(--bdr-md);
+  border-radius:6px;text-align:center;
+}
+
+.conv-steps{
+  display:flex;flex-direction:column;gap:8px;
+}
+
+.conv-steps.single{
+  justify-content:center;align-items:center;
+}
+
+.conv-step{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:5px;background:var(--bg3);
+  border:1px solid var(--bdr);font-size:12px;color:var(--t2);
+  transition:all 0.2s;
+}
+
+.conv-step.active{
+  background:var(--success-dim);border-color:var(--success);color:var(--success-t);
+}
+
+.step-icon{
+  display:flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--bg4);font-weight:700;font-size:11px;flex-shrink:0;
+}
+
+.conv-step.active .step-icon{
+  background:var(--success);color:var(--bg);
+}
+
+.step-icon.check{
+  background:var(--success);color:var(--bg);font-size:12px;
+}
+
+.conv-outcome{
+  padding:12px;border-radius:7px;text-align:center;
+}
+
+.conv-outcome.fragmented{
+  background:rgba(231,76,60,0.08);border:1px solid rgba(231,76,60,0.2);
+}
+
+.conv-outcome.unified{
+  background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.2);
+}
+
+.outcome-label{
+  font-size:10px;color:var(--t3);text-transform:uppercase;
+  letter-spacing:0.04em;margin-bottom:4px;font-weight:600;font-family:'JetBrains Mono',monospace;
+}
+
+.outcome-time{
+  font-size:18px;font-weight:700;color:var(--t1);margin-bottom:2px;
+}
+
+.fragmented .outcome-time{color:var(--danger-t);}
+.unified .outcome-time{color:var(--success-t);}
+
+.outcome-detail{
+  font-size:11.5px;color:var(--t2);
+}
+
+.conv-hint{
+  padding:16px;text-align:center;
+  font-size:12px;color:var(--t3);font-family:'JetBrains Mono',monospace;
+  border-top:1px solid var(--bdr);
+}
+
+@media (max-width:768px){
+  .conv-state{padding:20px;}
+  .toggle-label{font-size:10px;}
+}
+
+@media (max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:32px;}
+  .convergence-viz{aspect-ratio:1.4;}
+}
+
+/* ===== SECTION STRUCTURE ===== */
+section{
+  padding:64px 5vw;
+  border-bottom:1px solid var(--bdr);
+}
+
+.sec-inner{
+  max-width:1240px;margin:0 auto;
+}
+
+.sec-head{
+  font-family:'Newsreader',serif;
+  font-size:clamp(28px,3.8vw,40px);
+  font-weight:600;line-height:1.3;
+  margin-bottom:32px;color:var(--t1);
+}
+
+.sec-head em{
+  font-style:italic;color:var(--accent);font-weight:600;
+}
+
+/* ===== SALES ENABLEMENT ===== */
+.enablement-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;
+  margin-bottom:32px;
+}
+
+.enable-card{
+  background:var(--bg2);border:1px solid var(--bdr-md);border-radius:var(--radius-lg);
+  padding:28px;display:flex;flex-direction:column;gap:16px;
+  transition:all 0.2s;
+}
+
+.enable-card:hover{
+  border-color:var(--bdr-lg);background:var(--bg3);
+}
+
+.enable-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--accent);text-transform:uppercase;
+  letter-spacing:0.04em;font-weight:600;
+}
+
+.enable-card h3{
+  font-size:18px;font-weight:600;color:var(--t1);line-height:1.4;
+}
+
+.enable-card p{
+  font-size:14px;color:var(--t2);line-height:1.7;flex-grow:1;
+}
+
+.card-stat-label{
+  font-size:10px;color:var(--t3);text-transform:uppercase;
+  letter-spacing:0.04em;font-weight:600;font-family:'JetBrains Mono',monospace;
+  margin-top:12px;
+}
+
+.card-stat{
+  font-size:20px;font-weight:700;color:var(--accent);margin-top:4px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* ===== COMPETITIVE POSITIONING ===== */
+.comp-intro{
+  font-size:16px;color:var(--t2);line-height:1.8;
+  margin-bottom:32px;max-width:800px;
+}
+
+.comp-thesis{
+  background:linear-gradient(135deg,var(--accent-dim),var(--bg2));
+  border:1px solid rgba(74,158,255,0.2);border-radius:var(--radius-lg);
+  padding:28px;margin-bottom:40px;
+}
+
+.comp-thesis-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--accent);text-transform:uppercase;
+  letter-spacing:0.04em;margin-bottom:10px;font-weight:600;
+}
+
+.comp-thesis-text{
+  font-family:'Newsreader',serif;font-size:20px;font-weight:500;
+  color:var(--t1);line-height:1.6;
+}
+
+/* COMPETITIVE TABLE */
+.comp-table{
+  background:var(--bg2);border:1px solid var(--bdr-md);border-radius:var(--radius-lg);
+  overflow:hidden;
+}
+
+.comp-table-row{
+  display:flex;gap:16px;padding:18px 20px;
+  border-bottom:1px solid var(--bdr-md);align-items:flex-start;
+}
+
+.comp-table-row:last-child{border-bottom:none;}
+
+.comp-table-row.header{
+  background:var(--bg3);font-weight:600;font-size:12px;
+  color:var(--t2);text-transform:uppercase;letter-spacing:0.03em;
+  padding:14px 20px;
+}
+
+.comp-table-row.ci{
+  background:linear-gradient(90deg,rgba(46,204,113,0.06),transparent);
+  border-bottom-color:rgba(46,204,113,0.15);
+}
+
+.comp-table-row.ci .comp-col:first-child{color:var(--t1);font-weight:600;}
+
+.comp-col{
+  flex:1;font-size:13.5px;color:var(--t2);line-height:1.6;
+}
+
+.comp-table-row.ci .comp-col{color:var(--t1);}
+
+@media (max-width:900px){
+  .comp-table-row{flex-direction:column;gap:8px;}
+  .comp-col{font-size:13px;}
+}
+
+/* ===== MARKET INSIGHTS ===== */
+/* PRODUCT FEEDBACK GRID */
+.feedback-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;
+}
+
+.feedback-card{
+  background:var(--bg2);border:1px solid var(--bdr-md);border-radius:var(--radius-lg);
+  padding:24px;display:flex;flex-direction:column;gap:12px;
+}
+
+.feedback-signal{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--accent);text-transform:uppercase;
+  letter-spacing:0.04em;font-weight:600;margin-bottom:4px;
+}
+
+.feedback-arrow{
+  font-size:18px;color:var(--t3);text-align:center;margin:10px 0;
+}
+
+.feedback-action{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--success);text-transform:uppercase;
+  letter-spacing:0.04em;font-weight:600;margin-top:4px;margin-bottom:4px;
+}
+
+/* ===== POSITIONING LADDER ===== */
+.ladder-item{
+  display:flex;gap:20px;align-items:flex-start;margin-bottom:20px;
+}
+
+.ladder-badge{
+  flex-shrink:0;
+  width:36px;height:36px;border-radius:50%;
+  background:var(--accent-dim);display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:14px;color:var(--accent);
+  font-family:'JetBrains Mono',monospace;
+}
+
+.ladder-content h4{
+  font-size:15px;font-weight:600;color:var(--t1);margin-bottom:4px;
+}
+
+.ladder-content p{
+  font-size:13.5px;color:var(--t2);line-height:1.7;
+}
+
+/* ===== OTHER WORK ===== */
+.other-work{
+  background:var(--bg2);border:1px solid var(--bdr-md);border-radius:var(--radius-lg);
+  padding:32px;
+}
+
+.other-work h3{
+  font-size:16px;font-weight:600;color:var(--t1);margin-bottom:20px;
+  display:flex;align-items:center;gap:8px;
+}
+
+.other-work h3:before{
+  content:'★';color:var(--accent);
+}
+
+.work-links{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;
+}
+
+.work-link{
+  padding:12px 14px;background:var(--bg3);border:1px solid var(--bdr-md);
+  border-radius:7px;font-size:13.5px;color:var(--t1);
+  text-decoration:none;transition:all 0.15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.work-link:hover{border-color:var(--accent);background:linear-gradient(135deg,var(--bg3),var(--accent-dim));}
+
+/* ===== FOOTER ===== */
+footer{
+  padding:48px 5vw;background:var(--bg2);border-top:1px solid var(--bdr);
+}
+
+.footer-inner{
+  max-width:1240px;margin:0 auto;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap;
+}
+
+.footer-left h3{
+  font-size:14px;font-weight:600;color:var(--t1);margin-bottom:12px;
+}
+
+.footer-left p{
+  font-size:13px;color:var(--t2);line-height:1.7;max-width:380px;
+}
+
+.footer-links{
+  display:flex;gap:16px;flex-wrap:wrap;
+}
+
+.footer-link{
+  display:flex;align-items:center;gap:6px;
+  font-size:13px;color:var(--t2);text-decoration:none;
+  border:1px solid var(--bdr-md);padding:8px 12px;border-radius:6px;
+  transition:all 0.15s;
+}
+
+.footer-link:hover{
+  color:var(--t1);border-color:var(--accent);background:var(--bg3);
+}
+
+.footer-note{
+  font-size:12px;color:var(--t3);line-height:1.7;margin-top:32px;padding-top:24px;border-top:1px solid var(--bdr);
+}
+
+@media (max-width:768px){
+  section{padding:48px 5vw;}
+  .footer-inner{flex-direction:column;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="rbar"></div>
+
+<!-- HEADER / NAV -->
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="dot"></span>
+      Cross Identity PMM
+    </div>
+    <nav class="nav-links">
+      <a href="#sales-enablement" class="nl">Sales Enablement</a>
+      <a href="#competitive" class="nl">Positioning</a>
+      <a href="#market" class="nl">Market Insights</a>
+      <a href="#other-work" class="nl">Other Work</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>How I'd help sales <em>talk convergence</em></h1>
+      <p class="sub">Most enterprises still treat IAM as five separate problems solved by five separate vendors. Cross Identity is the answer to a question they haven't learned to ask yet. Here's what sales needs to win before they walk into the room.</p>
+      <div class="hero-cta">
+        <a href="#sales-enablement" class="btn btn-primary">Jump to Sales Kit</a>
+        <a href="#competitive" class="btn btn-secondary">See Positioning</a>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE BEFORE/AFTER TOGGLE -->
+    <div class="convergence-viz">
+      <div class="conv-toggle-container">
+        <button class="conv-toggle-btn" id="convToggle" data-state="before">
+          <span class="toggle-dot"></span>
+          <span class="toggle-label before-label">Today: Fragmented</span>
+          <span class="toggle-label after-label">With Cross Identity</span>
+        </button>
+      </div>
+
+      <div class="conv-states-wrapper">
+        <!-- BEFORE STATE -->
+        <div class="conv-state conv-before active" id="stateFragmented">
+          <div class="conv-state-label">Typical scenario today</div>
+          <div class="conv-flow">
+            <div class="conv-request">Access Request</div>
+            <div class="conv-steps">
+              <div class="conv-step">
+                <span class="step-icon">1</span>
+                <span class="step-label">Check Okta</span>
+              </div>
+              <div class="conv-step">
+                <span class="step-icon">2</span>
+                <span class="step-label">Check SailPoint IGA</span>
+              </div>
+              <div class="conv-step">
+                <span class="step-icon">3</span>
+                <span class="step-label">Check CyberArk PAM</span>
+              </div>
+              <div class="conv-step">
+                <span class="step-icon">4</span>
+                <span class="step-label">Check Azure AD</span>
+              </div>
+              <div class="conv-step" style="opacity:0.4;">
+                <span class="step-icon">?</span>
+                <span class="step-label">Reconcile</span>
+              </div>
+            </div>
+            <div class="conv-outcome fragmented">
+              <div class="outcome-label">Illustrative outcome</div>
+              <div class="outcome-time">6-8 hours</div>
+              <div class="outcome-detail">Across 4 consoles</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AFTER STATE -->
+        <div class="conv-state conv-after" id="stateUnified">
+          <div class="conv-state-label">Unified workflow</div>
+          <div class="conv-flow">
+            <div class="conv-request">Access Request</div>
+            <div class="conv-steps single">
+              <div class="conv-step active">
+                <span class="step-icon check">✓</span>
+                <span class="step-label">One Platform</span>
+              </div>
+            </div>
+            <div class="conv-outcome unified">
+              <div class="outcome-label">Illustrative outcome</div>
+              <div class="outcome-time">2 hours</div>
+              <div class="outcome-detail">One console, native convergence</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="conv-hint">Click to compare</div>
+    </div>
+  </div>
+</section>
+
+<!-- SALES ENABLEMENT -->
+<section id="sales-enablement">
+  <div class="sec-inner">
+    <h2 class="sec-head">How I'd train sales to position <em>unified identity</em></h2>
+
+    <p style="font-size:15px;color:var(--t2);line-height:1.7;margin-bottom:20px;max-width:800px;">
+      Convergence isn't a technical differentiator yet. It's a business problem buyers haven't named. Sales needs four plays.
+    </p>
+
+    <div class="enablement-grid">
+      <div class="enable-card">
+        <span class="enable-badge">Security</span>
+        <h3>Single source of truth</h3>
+        <p>Five vendor portals become one console. No more reconciling conflicting audit trails or waiting across systems for revocation.</p>
+        <div class="card-stat-label">Typical consolidation</div>
+        <div class="card-stat">5→1 consoles</div>
+      </div>
+
+      <div class="enable-card">
+        <span class="enable-badge">Finance</span>
+        <h3>Consolidate spend</h3>
+        <p>One vendor, one implementation, one support contract replaces five redundant toolsets.</p>
+        <div class="card-stat-label">Contract reduction</div>
+        <div class="card-stat">5 contracts→1</div>
+      </div>
+
+      <div class="enable-card">
+        <span class="enable-badge">Operations</span>
+        <h3>Govern everything</h3>
+        <p>AI agents, service principals, cloud workloads, API identities. All in one identity model. Not bolt-ons.</p>
+        <div class="card-stat-label">Full coverage</div>
+        <div class="card-stat">AI + Human + Infrastructure</div>
+      </div>
+
+      <div class="enable-card">
+        <span class="enable-badge">Leadership</span>
+        <h3>Cut incident response time</h3>
+        <p>No integration lag between systems. One event triggers across all modules in real-time.</p>
+        <div class="card-stat-label">Illustrative speedup</div>
+        <div class="card-stat">6hrs→15min</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITIVE POSITIONING -->
+<section id="competitive">
+  <div class="sec-inner">
+    <h2 class="sec-head">How I'd position Cross Identity against <em>the incumbent playbook</em></h2>
+
+    <div class="comp-thesis">
+      <div class="comp-thesis-label">Positioning Thesis</div>
+      <div class="comp-thesis-text">
+        Okta, Ping, and CyberArk started with point solutions and added everything else. Cross Identity started unified. That's not a feature difference. It's a fundamental architecture difference.
+      </div>
+    </div>
+
+    <div class="comp-table">
+      <div class="comp-table-row header">
+        <div class="comp-col" style="flex:0.8;">Vendor</div>
+        <div class="comp-col">Architecture</div>
+        <div class="comp-col">Integration Story</div>
+        <div class="comp-col" style="flex:0.6;">Sales Entry</div>
+      </div>
+
+      <div class="comp-table-row ci">
+        <div class="comp-col" style="flex:0.8;"><strong>Cross Identity</strong></div>
+        <div class="comp-col">Built converged from day one</div>
+        <div class="comp-col">Zero: native to same codebase</div>
+        <div class="comp-col" style="flex:0.6;">Consolidation ROI</div>
+      </div>
+
+      <div class="comp-table-row">
+        <div class="comp-col" style="flex:0.8;">Okta</div>
+        <div class="comp-col">AM core, everything acquired</div>
+        <div class="comp-col">IGA and AM live in different universes</div>
+        <div class="comp-col" style="flex:0.6;">Ask the gap</div>
+      </div>
+
+      <div class="comp-table-row">
+        <div class="comp-col" style="flex:0.8;">Ping</div>
+        <div class="comp-col">AM core, IGA bolted on</div>
+        <div class="comp-col">Still stitching after years of acquisitions</div>
+        <div class="comp-col" style="flex:0.6;">Ask their roadmap</div>
+      </div>
+
+      <div class="comp-table-row">
+        <div class="comp-col" style="flex:0.8;">CyberArk</div>
+        <div class="comp-col">PAM specialist</div>
+        <div class="comp-col">Other modules are PAM-first, not neutral</div>
+        <div class="comp-col" style="flex:0.6;">Use case fit</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET INSIGHTS & PRODUCT FEEDBACK -->
+<section id="market">
+  <div class="sec-inner">
+    <h2 class="sec-head">What I'd tell Product based on <em>market signals</em></h2>
+
+    <p style="font-size:15px;color:var(--t2);line-height:1.7;margin-bottom:32px;max-width:800px;">
+      IAM buying is increasingly becoming an economic conversation. AI-agent governance is becoming a central IAM requirement. Here's what those signals suggest:
+    </p>
+
+    <div class="feedback-grid">
+      <div class="feedback-card">
+        <div class="feedback-signal">Market Signal</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">Cloud entitlement waste is a growing concern for buyers</p>
+        <div class="feedback-arrow">→</div>
+        <div class="feedback-action">Product Direction</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">Emphasize cost optimization dashboards and anomaly detection for orphaned identities</p>
+      </div>
+
+      <div class="feedback-card">
+        <div class="feedback-signal">Market Signal</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">AI-agent governance is becoming an increasingly important feature requirement</p>
+        <div class="feedback-arrow">→</div>
+        <div class="feedback-action">Product Direction</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">Make AI identity workflows visible in the main dashboard, not a secondary feature</p>
+      </div>
+
+      <div class="feedback-card">
+        <div class="feedback-signal">Market Signal</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">IAM economic buyer is increasingly shifting toward finance teams</p>
+        <div class="feedback-arrow">→</div>
+        <div class="feedback-action">Product Direction</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">Build ROI calculator showing cost-per-identity and TCO vs fragmented stacks</p>
+      </div>
+
+      <div class="feedback-card">
+        <div class="feedback-signal">Market Signal</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">Buyers evaluate convergence platforms through migration complexity</p>
+        <div class="feedback-arrow">→</div>
+        <div class="feedback-action">Product Direction</div>
+        <p style="font-size:14px;color:var(--t1);font-weight:500;margin:12px 0;">Publish migration playbook and integration timeline for major replacements</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SALES POSITIONING LADDER -->
+<section style="background:var(--bg3);border-bottom:1px solid var(--bdr);">
+  <div class="sec-inner">
+    <h2 class="sec-head" style="margin-bottom:36px;">How I'd script the positioning ladder <em>from entry to close</em></h2>
+
+    <div style="max-width:720px;">
+      <div class="ladder-item">
+        <div class="ladder-badge">1</div>
+        <div class="ladder-content">
+          <h4>Open: Highlight complexity, not features</h4>
+          <p>How many vendor portals does your team use? How long is provisioning? They'll feel the fragmentation.</p>
+        </div>
+      </div>
+
+      <div class="ladder-item">
+        <div class="ladder-badge">2</div>
+        <div class="ladder-content">
+          <h4>Discover: Map their identity topology</h4>
+          <p>Okta here, SailPoint there, CyberArk there. Separate consoles, separate incidents. How much time is spent stitching?</p>
+        </div>
+      </div>
+
+      <div class="ladder-item">
+        <div class="ladder-badge">3</div>
+        <div class="ladder-content">
+          <h4>Show ROI: Cost of fragmentation</h4>
+          <p>Support headcount, integration overhead, duplicate capabilities. Finance language, not feature language.</p>
+        </div>
+      </div>
+
+      <div class="ladder-item">
+        <div class="ladder-badge">4</div>
+        <div class="ladder-content">
+          <h4>Prove: Demo one console</h4>
+          <p>All identity flows, all audit events, all decisions in one place. Speed = safety in their mind.</p>
+        </div>
+      </div>
+
+      <div class="ladder-item">
+        <div class="ladder-badge">5</div>
+        <div class="ladder-content">
+          <h4>Close: Frame as consolidation</h4>
+          <p>Not "converged." Say "consolidation of your identity stack." One team, one console, one company to call.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OTHER RELEVANT WORK -->
+<section id="other-work">
+  <div class="sec-inner">
+    <div class="other-work">
+      <h3>Other Relevant Work</h3>
+      <p style="font-size:14px;color:var(--t2);line-height:1.7;margin-bottom:20px;">
+        I've worked on positioning for complex enterprise software across industries. Here are a few that share similar GTM patterns (complex products requiring buyer education, enterprise sales cycles, competitive positioning challenges).
+      </p>
+      <div class="work-links">
+        <a href="https://bhanuexcalibur.github.io/Datadog/" class="work-link">Datadog Security GTM</a>
+        <a href="https://bhanuexcalibur.github.io/Stripe/" class="work-link">Stripe Enterprise Messaging</a>
+        <a href="https://bhanuexcalibur.github.io/ChargeBee/" class="work-link">ChargeBee Technical PMM</a>
+        <a href="https://bhanuexcalibur.github.io/Veeva/" class="work-link">Veeva Enterprise Positioning</a>
+        <a href="https://bhanuexcalibur.github.io/Deltek/" class="work-link">Deltek GRC Alignment</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <h3>Bhanu Kumar</h3>
+      <p>Product Marketing Manager and GTM strategist. Based in Bengaluru. Focused on positioning complex enterprise software through research-grounded, buyer-centric strategic thinking.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://linkedin.com/in/bhanuexcalibur" class="footer-link" target="_blank">LinkedIn</a>
+      <a href="https://twitter.com/bhanuexcalibur" class="footer-link" target="_blank">X</a>
+      <a href="mailto:bhanukumar0902@gmail.com" class="footer-link">Email</a>
+      <a href="https://bhanuexcalibur.github.io" class="footer-link" target="_blank">Portfolio</a>
+    </div>
+  </div>
+  <div class="footer-note">
+    <strong>Methodology:</strong> This PoW simulates the PMM Associate role as outlined in the JD. It demonstrates working backward from market signals (finance now owns IAM budgets, AI agent governance is table stakes) to sales messaging, competitive positioning, and product feedback. The goal isn't to predict Cross Identity's strategy, but to show what an early-stage PMM would bring to the team: customer empathy, market listening, and cross-functional translation between Product, Sales, and market reality.
+  </div>
+</footer>
+
+<script>
+// SCROLL PROGRESS BAR
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const scrollPercent = (scrollTop / docHeight) * 100;
+  document.getElementById('rbar').style.width = scrollPercent + '%';
+});
+
+// BEFORE/AFTER TOGGLE DEMO
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.getElementById('convToggle');
+  const stateFragmented = document.getElementById('stateFragmented');
+  const stateUnified = document.getElementById('stateUnified');
+  
+  function updateState(state) {
+    toggle.setAttribute('data-state', state);
+    
+    if (state === 'before') {
+      stateFragmented.classList.add('active');
+      stateUnified.classList.remove('active');
+    } else {
+      stateFragmented.classList.remove('active');
+      stateUnified.classList.add('active');
+    }
+  }
+  
+  toggle.addEventListener('click', () => {
+    const currentState = toggle.getAttribute('data-state');
+    updateState(currentState === 'before' ? 'after' : 'before');
+  });
+  
+  // Auto-demo: toggle back and forth on load
+  setTimeout(() => {
+    let isAfter = false;
+    const autoDemo = setInterval(() => {
+      isAfter = !isAfter;
+      updateState(isAfter ? 'after' : 'before');
+    }, 2000);
+    
+    // Stop auto-demo after 6 seconds
+    setTimeout(() => {
+      clearInterval(autoDemo);
+      updateState('before');
+    }, 6000);
+  }, 800);
+});
+
+// SMOOTH SCROLL ENHANCEMENT
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
